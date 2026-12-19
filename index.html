@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Fairness Checker — Paul Akinpelu</title>
+<meta name="description" content="Open-source AI fairness checker: disparate impact, statistical parity and equal opportunity from your CSV, analysed privately in your browser.">
+<style>
+body{font-family:system-ui,Arial,sans-serif;max-width:980px;margin:auto;padding:24px;line-height:1.55;color:#17202a;background:#f7f9fb}
+.card{background:#fff;border:1px solid #dbe3ea;border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-weight:650;margin-top:12px}select,textarea,input{width:100%;padding:10px;margin-top:5px;box-sizing:border-box}
+button{background:#0969da;color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}
+button.secondary{background:#57606a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.metric{font-size:1.7rem;font-weight:800}.bar-row{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin:8px 0}
+.bar{height:24px;background:#e6edf3;border-radius:6px;overflow:hidden}.fill{height:100%;background:#2da44e}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}
+a{color:#0969da}.sponsor{display:inline-block;background:#bf3989;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+.note{background:#fff8c5;padding:12px;border-radius:8px}
+</style></head><body>
+<header><h1>AI Fairness Checker</h1>
+<p>Check whether a model or decision process treats groups evenly. Upload or paste a CSV, choose the protected attribute and outcome, and see disparate impact, statistical parity difference and — when true labels are available — equal opportunity difference.</p>
+<p><strong>Private by design:</strong> analysis runs entirely in your browser. No data is uploaded.</p>
+<p><a class="sponsor" href="https://github.com/sponsors/Paulakinpelu">Sponsor on GitHub</a></p></header>
+
+<section class="card"><h2>1. Data</h2>
+<input type="file" id="file" accept=".csv,text/csv">
+<label>Or paste CSV<textarea id="csv" rows="8" placeholder="group,prediction,actual&#10;A,1,1&#10;B,0,1"></textarea></label>
+<button id="sample" class="secondary">Load sample data</button><button id="load">Load columns</button>
+<p id="status"></p></section>
+
+<section class="card"><h2>2. Columns</h2><div class="grid">
+<div><label>Protected attribute<select id="protected"></select></label></div>
+<div><label>Outcome / prediction<select id="outcome"></select></label></div>
+<div><label>True label (optional)<select id="label"></select></label></div>
+<div><label>Favourable outcome value<select id="favourable"></select></label></div>
+<div><label>Reference (privileged) group<select id="privileged"></select></label></div>
+</div><button id="run">Run fairness check</button></section>
+
+<section class="card" id="results" hidden><h2>3. Results</h2><div id="summary" class="grid"></div>
+<h3>Selection rate by group</h3><div id="chart"></div><div id="table"></div>
+<h3>Plain-English interpretation</h3><div id="interpretation"></div>
+<p class="note">The 0.80 four-fifths rule is a screening guide, not a legal conclusion. Metrics can conflict, and small groups produce unstable rates.</p></section>
+
+<footer class="card"><h2>About</h2>
+<p>Built by <strong>Paul Akinpelu</strong>, MSc Artificial Intelligence, University of Salford — data, explainable AI and responsible AI research.</p>
+<p><a href="https://github.com/Paulakinpelu/AI_fairness">GitHub repository</a> ·
+<a href="https://paulakinpelu.github.io/">Homepage and publications</a> ·
+<a href="https://scholar.google.com/citations?user=SHcDA0QAAAAJ&hl=en">Google Scholar</a> ·
+<a href="https://orcid.org/0009-0007-4489-5642">ORCID</a> ·
+<a href="https://doi.org/10.5281/zenodo.25418501">Latest DOI work</a></p>
+<p>#OpenSource #GitHubSponsors #AIFairness #ResponsibleAI #ExplainableAI #MachineLearning</p></footer>
+<script src="fairness.js"></script>
+<script>
+let data={headers:[],records:[]};const $=id=>document.getElementById(id);
+function fill(id,vals,blank){const s=$(id);s.innerHTML=(blank?'<option value="">None</option>':'')+vals.map(v=>`<option>${v}</option>`).join('');}
+function unique(col){return[...new Set(data.records.map(r=>String(r[col])))].sort();}
+function refreshDerived(){fill('favourable',unique($('outcome').value));fill('privileged',unique($('protected').value));
+ const f=[...$('favourable').options].find(o=>['1','yes','true','approved'].includes(o.value.toLowerCase()));if(f)$('favourable').value=f.value;}
+function load(text){data=Fairness.parseCSV(text);if(!data.headers.length){$('status').textContent='No valid CSV rows found.';return;}
+ ['protected','outcome','label'].forEach((id,i)=>fill(id,data.headers,id==='label'));
+ $('protected').value=data.headers.find(h=>/group|gender|race|ethnic|sex|age/i.test(h))||data.headers[0];
+ $('outcome').value=data.headers.find(h=>/pred|outcome|decision|approved/i.test(h))||data.headers[1]||data.headers[0];
+ $('label').value=data.headers.find(h=>/actual|label|truth|qualified/i.test(h))||'';
+ refreshDerived();$('status').textContent=`Loaded ${data.records.length} rows and ${data.headers.length} columns.`;}
+$('load').onclick=()=>load($('csv').value);
+$('file').onchange=async e=>{const t=await e.target.files[0].text();$('csv').value=t;load(t);};
+$('sample').onclick=async()=>{try{const t=await(await fetch('sample.csv')).text();$('csv').value=t;load(t);}catch(e){$('status').textContent='Sample could not load; paste CSV instead.';}};
+$('protected').onchange=refreshDerived;$('outcome').onchange=refreshDerived;
+const fmt=(v,d=3)=>v==null?'—':v.toFixed(d);
+$('run').onclick=()=>{if(!data.records.length)load($('csv').value);
+ const r=Fairness.compute(data.records,{protectedCol:$('protected').value,outcomeCol:$('outcome').value,labelCol:$('label').value||null,favourable:$('favourable').value,privileged:$('privileged').value});
+ $('results').hidden=false;const c=r.comparisons[0]||{};
+ $('summary').innerHTML=[['Disparate impact',fmt(c.disparateImpact,2),'Guide: 0.80–1.25'],['Statistical parity difference',fmt(c.statisticalParityDifference),'Guide: near 0'],['Equal opportunity difference',fmt(c.equalOpportunityDifference),'Guide: near 0'],['Rows analysed',r.total,'']].map(x=>`<div class="card"><div>${x[0]}</div><div class="metric">${x[1]}</div><small>${x[2]}</small></div>`).join('');
+ $('chart').innerHTML=r.groups.map(g=>`<div class="bar-row"><span>${g.group}</span><div class="bar"><div class="fill" style="width:${(g.selectionRate*100).toFixed(1)}%"></div></div><span>${(g.selectionRate*100).toFixed(1)}%</span></div>`).join('');
+ $('table').innerHTML='<table><tr><th>Group</th><th>n</th><th>Favourable</th><th>Selection rate</th><th>True-positive rate</th></tr>'+r.groups.map(g=>`<tr><td>${g.group}</td><td>${g.n}</td><td>${g.favourable}</td><td>${fmt(g.selectionRate)}</td><td>${fmt(g.tpr)}</td></tr>`).join('')+'</table>';
+ $('interpretation').innerHTML=r.comparisons.flatMap(c=>Fairness.interpret(c)).map(m=>`<p>${m}</p>`).join('')||'<p>Select a reference group and at least one comparison group.</p>';
+};
+</script></body></html>
