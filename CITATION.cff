@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+type: software
+title: "AI Fairness"
+abstract: "Resources to create fair and unbiased AI systems, including libraries, tools and tutorials on identifying and mitigating bias in machine learning models and implementing fairness in AI. This repository is a fork of TheLalluProject/AI_fairness."
+authors:
+  - family-names: "Akinpelu"
+    given-names: "Paul"
+    orcid: "https://orcid.org/0009-0007-4489-5642"
+repository-code: "https://github.com/Paulakinpelu/AI_fairness"
+url: "https://github.com/Paulakinpelu/AI_fairness"
+date-released: "2026-12-19"
+keywords:
+  - "AI fairness"
+  - "bias mitigation"
+  - "responsible AI"
+  - "machine learning"
+references:
+  - type: software
+    title: "AI_fairness"
+    authors:
+      - name: "TheLalluProject"
+    repository-code: "https://github.com/TheLalluProject/AI_fairness"
+    url: "https://github.com/TheLalluProject/AI_fairness"
