@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata in this file."
 type: software
 title: "AI Fairness"
-abstract: "Resources to create fair and unbiased AI systems, including libraries, tools and tutorials on identifying and mitigating bias in machine learning models and implementing fairness in AI. This repository is a fork of TheLalluProject/AI_fairness."
+abstract: "Resources to create fair and unbiased AI systems, including libraries, tools and tutorials on identifying and mitigating bias in machine learning models and implementing fairness in AI. This repository is a fork of Ali-Alameer/AI_fairness."
 authors:
   - family-names: "Akinpelu"
     given-names: "Paul"
@@ -19,6 +19,6 @@ references:
   - type: software
     title: "AI_fairness"
     authors:
-      - name: "TheLalluProject"
-    repository-code: "https://github.com/TheLalluProject/AI_fairness"
-    url: "https://github.com/TheLalluProject/AI_fairness"
+      - name: "Ali-Alameer"
+    repository-code: "https://github.com/Ali-Alameer/AI_fairness"
+    url: "https://github.com/Ali-Alameer/AI_fairness"
