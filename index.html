@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Fairness Checker — Paul Akinpelu</title>
 <meta name="description" content="Open-source AI fairness checker: disparate impact, statistical parity and equal opportunity from your CSV, analysed privately in your browser.">
+ <meta property="og:title" content="AI Fairness">
+ 
 <style>
 body{font-family:system-ui,Arial,sans-serif;max-width:980px;margin:auto;padding:24px;line-height:1.55;color:#17202a;background:#f7f9fb}
 .card{background:#fff;border:1px solid #dbe3ea;border-radius:14px;padding:20px;margin:16px 0}
@@ -17,7 +19,7 @@ a{color:#0969da}.sponsor{display:inline-block;background:#bf3989;color:#fff;padd
 <header><h1>AI Fairness Checker</h1>
 <p>Check whether a model or decision process treats groups evenly. Upload or paste a CSV, choose the protected attribute and outcome, and see disparate impact, statistical parity difference and — when true labels are available — equal opportunity difference.</p>
 <p><strong>Private by design:</strong> analysis runs entirely in your browser. No data is uploaded.</p>
-<p><a class="sponsor" href="https://github.com/sponsors/Paulakinpelu">Sponsor on GitHub</a></p></header>
+
 
 <section class="card"><h2>1. Data</h2>
 <input type="file" id="file" accept=".csv,text/csv">
@@ -45,7 +47,7 @@ a{color:#0969da}.sponsor{display:inline-block;background:#bf3989;color:#fff;padd
 <a href="https://scholar.google.com/citations?user=SHcDA0QAAAAJ&hl=en">Google Scholar</a> ·
 <a href="https://orcid.org/0009-0007-4489-5642">ORCID</a> ·
 <a href="https://doi.org/10.5281/zenodo.25418501">Latest DOI work</a></p>
-<p>#OpenSource #GitHubSponsors #AIFairness #ResponsibleAI #ExplainableAI #MachineLearning</p></footer>
+<p>#OpenSource #OpenScience #AIFairness #ResponsibleAI #ExplainableAI #MachineLearning</p></footer>
 <script src="fairness.js"></script>
 <script>
 let data={headers:[],records:[]};const $=id=>document.getElementById(id);
